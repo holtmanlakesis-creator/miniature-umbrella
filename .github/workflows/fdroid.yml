@@ -1,13 +1,64 @@
 name: Build F-Droid Repo
+
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - '*.apk'
+      - '.github/workflows/fdroid.yml'
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+
     steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y fdroidserver default-jdk-headless
-      - run: mkdir -p fdroid/repo && cd fdroid && fdroid init && curl -L -o repo/Freezio.apk https://github.com && fdroid update --create-metadata
-      - run: git config user.name "bot" && git config user.email "bot@://github.com" && git add fdroid/ && git commit -m "Update repo" && git push
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install fdroidserver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fdroidserver
+
+      - name: Configure F-Droid repository
+        run: |
+          mkdir -p fdroid
+          cd fdroid
+          if [ ! -f config.yml ]; then
+            fdroid init
+          fi
+          mkdir -p repo metadata
+          python3 -c '
+          import re
+          with open("config.yml", "r") as f:
+              text = f.read()
+          updates = {
+              "repo_url": "https://githubusercontent.com",
+              "repo_name": "Freezio Official Repository",
+              "repo_description": "Official F-Droid repository for Freezio - The Free IP Lookup Application.",
+              "archive_older": "0"
+          }
+          for key, val in updates.items():
+              text = re.sub(rf"^#?\s*{key}:.*(?:\n[ \t]+.*)*", "", text, flags=re.M)
+              text += f"\n{key}: {val}\n"
+          with open("config.yml", "w") as f:
+              f.write(text)
+          '
+
+      - name: Copy APKs and update index
+        run: |
+          cp -f *.apk fdroid/repo/
+          cd fdroid
+          fdroid update --create-metadata
+
+      - name: Commit and push F-Droid files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add fdroid/
+          git diff --staged --quiet || git commit -m "Update F-Droid repository index"
+          git push
+
