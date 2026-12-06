@@ -470,10 +470,10 @@ keydname: CN=runnervmccnms.nukmwbl0hx1unjx2y5u3fsth4b.xx.internal.cloudapp.net, 
 # refresh_scanner: true
 
 
-repo_url: "https://raw.githubusercontent.com/holtmanlakesis-creator/miniature-umbrella/main/fdroid/repo"
 
-repo_name: "Freezio Official Repository"
 
-repo_description: "Official F-Droid repository for Freezio - The Free IP Lookup Application."
 
-archive_older: "0"
+repo_url: https://https://githubusercontent.com/holtmanlakesis-creator/miniature-umbrella/main/fdroid/repo
+repo_name: Freezio Official Repository
+repo_description: Official F-Droid repository for Freezio - The Free IP Lookup Application.
+archive_older: 0
