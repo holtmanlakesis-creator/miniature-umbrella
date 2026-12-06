@@ -27,7 +27,8 @@ jobs:
         run: |
           mkdir -p fdroid
           cd fdroid
-          if [ ! -f config.yml ]; then
+          if [ ! -f keystore.p12 ]; then
+            rm -f config.yml
             fdroid init
           fi
           mkdir -p repo metadata
@@ -35,15 +36,16 @@ jobs:
           import re
           with open("config.yml", "r") as f:
               text = f.read()
+          full_url = "https://githubusercontent.com" + "holtmanlakesis-creator/miniature-umbrella/main/fdroid/repo"
           updates = {
-              "repo_url": "https://githubusercontent.com",
+              "repo_url": full_url,
               "repo_name": "Freezio Official Repository",
               "repo_description": "Official F-Droid repository for Freezio - The Free IP Lookup Application.",
               "archive_older": "0"
           }
           for key, val in updates.items():
               text = re.sub(rf"^#?\s*{key}:.*(?:\n[ \t]+.*)*", "", text, flags=re.M)
-              text += f"\n{key}: {val}\n"
+              text += f"\n{key}: \"{val}\"\n"
           with open("config.yml", "w") as f:
               f.write(text)
           '
@@ -57,8 +59,9 @@ jobs:
       - name: Commit and push F-Droid files
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add fdroid/
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add -f fdroid/repo fdroid/metadata fdroid/config.yml fdroid/keystore.p12
           git diff --staged --quiet || git commit -m "Update F-Droid repository index"
           git push
+
 
