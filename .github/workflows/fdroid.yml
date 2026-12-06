@@ -1,6 +1,8 @@
 name: Build F-Droid Repo
+
 on:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,10 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y fdroidserver
-      - run: cp -f *.apk fdroid/repo/ && cd fdroid && fdroid update --create-metadata
       - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          cp -f *.apk fdroid/repo/
+          cd fdroid
+          fdroid update --create-metadata
+      - run: |
+          git config user.name "fdroid-bot"
+          git config user.email "fdroid-bot@localhost"
           git add -f fdroid/
           git diff --staged --quiet || git commit -m "Update F-Droid index"
           git push
