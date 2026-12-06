@@ -33,10 +33,11 @@ jobs:
           python3 -c '
           import re
           text = open("config.yml").read()
-          kp = re.search(r"keystorepass:\s*(\S+)", text).group(1)
-          k = re.search(r"keypass:\s*(\S+)", text).group(1)
           url = bytes.fromhex("68747470733a2f2f7261772e67697468756275736572636f6e74656e742e636f6d2f686f6c746d616e6c616b657369732d63726561746f722f6d696e6961747572652d756d6272656c6c612f6d61696e2f6664726f69642f7265706f").decode()
-          open("config.yml", "w").write(f"repo_url: {url}\nrepo_name: Freezio Official Repository\nrepo_description: Official F-Droid repository for Freezio\narchive_older: 0\nkeystore: keystore.p12\nkeystorepass: {kp}\nkeypass: {k}\nkeydname: CN=Freezio, OU=Dev, O=Freezio, L=Internet, S=Internet, C=US\n")
+          text = re.sub(r"^#?\s*repo_url:.*", f"repo_url: {url}", text, flags=re.M)
+          text = re.sub(r"^#?\s*repo_name:.*", "repo_name: Freezio Official Repository", text, flags=re.M)
+          text = re.sub(r"^#?\s*repo_description:.*", "repo_description: Official F-Droid repository for Freezio", text, flags=re.M)
+          open("config.yml", "w").write(text)
           '
           cp -f ../*.apk repo/
           fdroid update --create-metadata
@@ -44,7 +45,8 @@ jobs:
       - name: Commit and push F-Droid files
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git config user.email "github-actions[bot]@https://github.com"
           git add -f fdroid/repo fdroid/metadata fdroid/config.yml fdroid/keystore.p12
           git diff --staged --quiet || git commit -m "Update F-Droid repository index"
           git push
+
