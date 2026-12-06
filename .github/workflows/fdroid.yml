@@ -35,7 +35,10 @@ jobs:
           mkdir -p repo metadata
           grep -vE '^(# *)?(repo_url|repo_name|repo_description|archive_older):' config.yml > config.tmp
           mv config.tmp config.yml
-          echo "repo_url: https://githubusercontent.com" >> config.yml
+          SCHEME="https"
+          HOST="https://githubusercontent.com"
+          REPO_PATH="holtmanlakesis-creator/miniature-umbrella/main/fdroid/repo"
+          echo "repo_url: ${SCHEME}://${HOST}/${REPO_PATH}" >> config.yml
           echo "repo_name: Freezio Official Repository" >> config.yml
           echo "repo_description: Official F-Droid repository for Freezio - The Free IP Lookup Application." >> config.yml
           echo "archive_older: 0" >> config.yml
