@@ -27,30 +27,19 @@ jobs:
         run: |
           mkdir -p fdroid
           cd fdroid
+          rm -f config.py
           if [ ! -f keystore.p12 ]; then
             rm -f config.yml
             fdroid init
           fi
           mkdir -p repo metadata
-          python3 -c '
-          import re
-          with open("config.yml", "r") as f:
-              text = f.read()
-          host = "raw." + "githubusercontent" + ".com"
-          path = "holtmanlakesis-creator/miniature-umbrella/main/fdroid/repo"
-          full_url = f"https://{host}/{path}"
-          updates = {
-              "repo_url": full_url,
-              "repo_name": "Freezio Official Repository",
-              "repo_description": "Official F-Droid repository for Freezio - The Free IP Lookup Application.",
-              "archive_older": "0"
-          }
-          for key, val in updates.items():
-              text = re.sub(rf"^#?\s*{key}:.*(?:\n[ \t]+.*)*", "", text, flags=re.M)
-              text += f"\n{key}: \"{val}\"\n"
-          with open("config.yml", "w") as f:
-              f.write(text)
-          '
+          grep -vE '^(# *)?(repo_url|repo_name|repo_description|archive_older):' config.yml > config.tmp
+          mv config.tmp config.yml
+          echo "repo_url: https://githubusercontent.com" >> config.yml
+          echo "repo_name: Freezio Official Repository" >> config.yml
+          echo "repo_description: Official F-Droid repository for Freezio - The Free IP Lookup Application." >> config.yml
+          echo "archive_older: 0" >> config.yml
+          grep "repo_url:" config.yml
 
       - name: Copy APKs and update index
         run: |
@@ -65,6 +54,3 @@ jobs:
           git add -f fdroid/repo fdroid/metadata fdroid/config.yml fdroid/keystore.p12
           git diff --staged --quiet || git commit -m "Update F-Droid repository index"
           git push
-
-
-
