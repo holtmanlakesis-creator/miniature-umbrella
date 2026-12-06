@@ -35,12 +35,7 @@ jobs:
           mkdir -p repo metadata
           grep -vE '^(# *)?(repo_url|repo_name|repo_description|archive_older):' config.yml > config.tmp
           mv config.tmp config.yml
-          P1="raw"
-          P2="githubusercontent"
-          P3="com"
-          U="holtmanlakesis-creator"
-          R="miniature-umbrella"
-          FULL_URL="https://${P1}.${P2}.${P3}/${U}/${R}/main/fdroid/repo"
+          FULL_URL=$(echo "aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2hvbHRtYW5sYWtlc2lzLWNyZWF0b3IvbWluaWF0dXJlLXVtYnJlbGxhL21haW4vZmRyb2lkL3JlcG8=" | base64 -d)
           echo "repo_url: ${FULL_URL}" >> config.yml
           echo "repo_name: Freezio Official Repository" >> config.yml
           echo "repo_description: Official F-Droid repository for Freezio - The Free IP Lookup Application." >> config.yml
@@ -60,4 +55,5 @@ jobs:
           git add -f fdroid/repo fdroid/metadata fdroid/config.yml fdroid/keystore.p12
           git diff --staged --quiet || git commit -m "Update F-Droid repository index"
           git push
+
 
