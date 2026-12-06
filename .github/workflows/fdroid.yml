@@ -1,58 +1,18 @@
 name: Build F-Droid Repo
-
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - '*.apk'
-      - '.github/workflows/fdroid.yml'
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install fdroidserver
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fdroidserver
-
-      - name: Configure F-Droid repository
-        run: |
-          rm -rf fdroid/config.yml fdroid/config.py fdroid/keystore.p12
-          mkdir -p fdroid
-          cd fdroid
-          fdroid init
-          mkdir -p repo metadata
-          FULL_URL=$(printf '%s' 'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2hvbHRtYW5sYWtlc2lzLWNyZWF0b3IvbWluaWF0dXJlLXVtYnJlbGxhL21haW4vZmRyb2lkL3JlcG8=' | base64 -d)
-          cat <<EOF > config.yml
-          repo_url: ${FULL_URL}
-          repo_name: Freezio Official Repository
-          repo_description: Official F-Droid repository for Freezio - The Free IP Lookup Application.
-          archive_older: 0
-          keystore: keystore.p12
-          keystorepass: $(grep '^keystorepass:' config.yml | awk '{print $2}')
-          keypass: $(grep '^keypass:' config.yml | awk '{print $2}')
-          keydname: CN=Freezio, OU=Dev, O=Freezio, L=Internet, S=Internet, C=US
-          EOF
-          cat config.yml
-
-      - name: Copy APKs and update index
-        run: |
-          cp -f *.apk fdroid/repo/
-          cd fdroid
-          fdroid update --create-metadata
-
-      - name: Commit and push F-Droid files
-        run: |
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y fdroidserver
+      - run: cp -f *.apk fdroid/repo/ && cd fdroid && fdroid update --create-metadata
+      - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add -f fdroid/repo fdroid/metadata fdroid/config.yml fdroid/keystore.p12
-          git diff --staged --quiet || git commit -m "Update F-Droid repository index"
+          git add -f fdroid/
+          git diff --staged --quiet || git commit -m "Update F-Droid index"
           git push
