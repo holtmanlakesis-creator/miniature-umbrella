@@ -1,52 +1,58 @@
-name: Build F-Droid Repo
+name: Build Freezio F-Droid Repo
 
 on:
   push:
     branches: [ main ]
-    paths:
-      - '*.apk'
-      - '.github/workflows/fdroid.yml'
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install fdroidserver
+      - name: Install fdroidserver and Java
         run: |
           sudo apt-get update
-          sudo apt-get install -y fdroidserver
+          sudo apt-get install -y fdroidserver openjdk-17-jdk-headless curl jq
 
-      - name: Build F-Droid index
+      - name: Download latest Freezio APK from Releases
         run: |
-          rm -rf fdroid/config.yml fdroid/config.py fdroid/keystore.p12
-          mkdir -p fdroid
-          cd fdroid
-          fdroid init
-          mkdir -p repo metadata
-          python3 -c '
-          import re
-          text = open("config.yml").read()
-          url = bytes.fromhex("68747470733a2f2f7261772e67697468756275736572636f6e74656e742e636f6d2f686f6c746d616e6c616b657369732d63726561746f722f6d696e6961747572652d756d6272656c6c612f6d61696e2f6664726f69642f7265706f").decode()
-          text = re.sub(r"^#?\s*repo_url:.*", f"repo_url: {url}", text, flags=re.M)
-          text = re.sub(r"^#?\s*repo_name:.*", "repo_name: Freezio Official Repository", text, flags=re.M)
-          text = re.sub(r"^#?\s*repo_description:.*", "repo_description: Official F-Droid repository for Freezio", text, flags=re.M)
-          open("config.yml", "w").write(text)
-          '
-          cp -f ../*.apk repo/
-          fdroid update --create-metadata
+          mkdir -p fdroid/repo
+          APK_URL=$(curl -s https://github.com | jq -r '.assets[] | select(.name | endswith(".apk")) | .browser_download_url' | head -n 1)
+          if [ -n "$APK_URL" ] && [ "$APK_URL" != "null" ]; then
+            curl -L "$APK_URL" -o fdroid/repo/Freezio.apk
+          else
+            echo "No APK found in latest release; checking local fdroid/repo/"
+          fi
 
-      - name: Commit and push F-Droid files
+      - name: Initialize and update F-Droid index
+        working-directory: fdroid
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add -f fdroid/repo fdroid/metadata fdroid/config.yml fdroid/keystore.p12
-          git diff --staged --quiet || git commit -m "Update F-Droid repository index"
-          git push
+          if [ ! -f config.yml ]; then
+            fdroid init
+          fi
+          fdroid update --create-metadata --verbose
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'fdroid'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
 
