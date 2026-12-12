@@ -32,3 +32,7 @@ Our Link To Copy (if you want to Send it to someone or a friend)
  ```text
    https://github.com/holtmanlakesis-creator/miniature-umbrella
    ```
+Screenshots:
+
+<img width="1080" height="2045" alt="Screenshot_20261212_121536_FreezioRaspy" src="https://github.com/user-attachments/assets/71e8039f-6371-4453-9a29-a9c63a54216d" />
+NOTE: this screenshot is FreezioRaspy
