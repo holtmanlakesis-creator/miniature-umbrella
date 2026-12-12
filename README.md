@@ -36,3 +36,5 @@ Screenshots:
 
 <img width="1080" height="2045" alt="Screenshot_20261212_121536_FreezioRaspy" src="https://github.com/user-attachments/assets/71e8039f-6371-4453-9a29-a9c63a54216d" />
 NOTE: this screenshot is FreezioRaspy
+<img width="704" height="1524" alt="1797078520114" src="https://github.com/user-attachments/assets/b2d4c667-9f7d-4acd-8407-cb8344fcf665" />
+
