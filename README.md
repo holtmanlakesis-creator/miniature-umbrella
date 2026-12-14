@@ -5,7 +5,7 @@
 
 **Freezio** is a lightweight, fast, and completely free IP Lookup application for Android.  
 **No money. No ads. No tracking.**
-
+[![Get it on Orion Store](https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png)](https://rookieenough.github.io/Orion-Data/app/?id=miniature-umbrella)
 ---
 
 ## 📥 How to Download & Install
