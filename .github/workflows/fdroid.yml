@@ -3,7 +3,16 @@ name: Build F-Droid Repo
 on:
   push:
     branches: [ main ]
+    paths:
+      - '.github/workflows/fdroid.yml'
+      - 'fdroid/config.yml'
+      - 'fdroid/metadata/**'
+      - 'fdroid/repo/*.apk'
   workflow_dispatch:
+
+concurrency:
+  group: fdroid-index-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -17,24 +26,23 @@ jobs:
 
       - name: Install fdroidserver
         run: |
-          sudo apt-get update
-          sudo apt-get install -y fdroidserver apksigner
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fdroidserver apksigner
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
 
       - name: Build F-Droid Index
         working-directory: ./fdroid
-        run: |
-          mkdir -p /repo
-          fdroid update --create-metadata --use-date-from-apk
+        run: fdroid update --create-metadata --use-date-from-apk
 
       - name: Commit and push index files
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@https://github.com"
-          git add fdroid/
-          git commit -m "Update F-Droid repository index" || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add fdroid/repo/ fdroid/metadata/
+          if git diff --cached --quiet; then
+            echo "F-Droid index is already up to date."
+            exit 0
+          fi
+          git commit -m "Update F-Droid repository index"
           git push
-
-
-
-
-
