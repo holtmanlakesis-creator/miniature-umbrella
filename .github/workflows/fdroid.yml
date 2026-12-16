@@ -1,44 +1,7 @@
-name: Build F-Droid Repo
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
       - name: Install fdroidserver
         run: |
           sudo apt-get update
-          sudo apt-get install -y apksigner openjdk-17-jdk-headless
-          pip install fdroidserver
-
-      - name: Build F-Droid Index
-        working-directory: ./fdroid
-        run: |
-          mkdir -p repo
-          fdroid update --create-metadata --use-date-from-apk
-
-      - name: Commit and push index files
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@https://github.com"
-          git add fdroid/
-          git commit -m "Update F-Droid repository index" || exit 0
-          git push
+          sudo apt-get install -y fdroidserver apksigner
 
 
 
