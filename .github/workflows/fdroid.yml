@@ -23,7 +23,7 @@ jobs:
       - name: Build F-Droid Index
         working-directory: ./fdroid
         run: |
-          mkdir -p repo
+          mkdir -p /repo
           fdroid update --create-metadata --use-date-from-apk
 
       - name: Commit and push index files
